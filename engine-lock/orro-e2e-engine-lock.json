@@ -3,9 +3,9 @@
   "schema_version": "1.0",
   "witnessd": {
     "repository": "Moonweave-Systems/witnessd",
-    "commit": "4a3e3e45f390daada733d8e8b48347da99bd9b7d",
-    "version": "2.28.0",
-    "ref_name": "v2.28.0"
+    "commit": "d529e11c1839ca58fede040763f772c472103d89",
+    "version": "2.28.1",
+    "ref_name": "v2.28.1"
   },
   "depone": {
     "repository": "Moonweave-Systems/Depone",
