@@ -5,13 +5,13 @@
     "name": "ORRO",
     "full_name": "Observed Run & Review Orchestrator",
     "repository": "Moonweave-Systems/ORRO",
-    "commit": "bbb9a169281bfc540f2c86d807548945bd787683"
+    "commit": "cf271d15c04e04b4df983dd8803df53a5c98e954"
   },
   "engines": {
     "witnessd": {
       "repository": "Moonweave-Systems/witnessd",
-      "commit": "b0b26bc5017fe1c27411e85c51830b1389f19d6b",
-      "version": "2.30.0",
+      "commit": "72e87899eb65204e9a7f412e2781a3d67a12075f",
+      "version": "2.30.1",
       "role": "execution engine"
     },
     "depone": {
