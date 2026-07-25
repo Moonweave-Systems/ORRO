@@ -3,14 +3,14 @@
   "schema_version": "1.0",
   "witnessd": {
     "repository": "Moonweave-Systems/witnessd",
-    "commit": "72e87899eb65204e9a7f412e2781a3d67a12075f",
-    "version": "2.30.1",
-    "ref_name": "v2.30.1"
+    "commit": "889719261951681a1cc4290e3f01e6492a51e9b9",
+    "version": "2.31.0",
+    "ref_name": "v2.31.0"
   },
   "depone": {
     "repository": "Moonweave-Systems/Depone",
-    "commit": "f067a05299f755fe6b3c4b86aace2aa8822cc711",
-    "ref_name": "v0.2.10"
+    "commit": "b471b47ceb8cc2460e7221375526f63553c18353",
+    "ref_name": "v0.2.11"
   },
   "boundary": {
     "approves_merge": false,
