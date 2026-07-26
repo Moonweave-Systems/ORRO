@@ -12,7 +12,7 @@
   "engine_dependencies": {
     "witnessd": {
       "repository": "Moonweave-Systems/witnessd",
-      "package_requirement": "witnessd>=2.36.0,<3.0.0"
+      "package_requirement": "witnessd>=2.37.0,<3.0.0"
     },
     "depone": "Moonweave-Systems/Depone"
   },

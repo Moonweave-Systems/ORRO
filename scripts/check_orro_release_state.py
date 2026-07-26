@@ -334,22 +334,22 @@ def validate_release_state(state: dict[str, Any]) -> None:
 
 def self_test() -> int:
     parsed_version, parsed_requirement = parse_pyproject(
-        '[project]\nversion = "0.1.0"\ndependencies = [\n  "example>=1",\n  "witnessd>=2.36.0,<3.0.0",\n]\n'
+        '[project]\nversion = "0.1.0"\ndependencies = [\n  "example>=1",\n  "witnessd>=2.37.0,<3.0.0",\n]\n'
     )
     assert parsed_version == "0.1.0"
-    assert parsed_requirement == "witnessd>=2.36.0,<3.0.0"
+    assert parsed_requirement == "witnessd>=2.37.0,<3.0.0"
     base: dict[str, Any] = {
         "pyproject_version": "0.2.23",
         "setup_cfg_version": "0.2.23",
-        "pyproject_requirement": "witnessd>=2.36.0,<3.0.0",
-        "setup_cfg_requirement": "witnessd>=2.36.0,<3.0.0",
-        "package_plan_requirement": "witnessd>=2.36.0,<3.0.0",
-        "plugin_manifest_requirement": "witnessd>=2.36.0,<3.0.0",
+        "pyproject_requirement": "witnessd>=2.37.0,<3.0.0",
+        "setup_cfg_requirement": "witnessd>=2.37.0,<3.0.0",
+        "package_plan_requirement": "witnessd>=2.37.0,<3.0.0",
+        "plugin_manifest_requirement": "witnessd>=2.37.0,<3.0.0",
         "published_package": True,
         "published_package_scope": "product-line",
-        "engine_lock_witnessd_version": "2.36.0",
-        "engine_lock_witnessd_ref": "v2.36.0",
-        "manifest_witnessd_version": "2.36.0",
+        "engine_lock_witnessd_version": "2.37.0",
+        "engine_lock_witnessd_ref": "v2.37.0",
+        "manifest_witnessd_version": "2.37.0",
         "package_plan_version": "0.2.23",
         "package_plan_status": "release-candidate",
         "package_plan_published_versions": ["0.0.1", "0.0.2", "0.0.3", "0.1.0", "0.1.1", "0.2.0", "0.2.1", "0.2.2", "0.2.3", "0.2.4", "0.2.5", "0.2.6", "0.2.7", "0.2.8", "0.2.9", "0.2.10", "0.2.11", "0.2.12", "0.2.13", "0.2.14", "0.2.15", "0.2.16", "0.2.17", "0.2.18", "0.2.19", "0.2.20", "0.2.21", "0.2.22"],
@@ -369,7 +369,7 @@ def self_test() -> int:
         ("ambiguous wrapper publication scope", "published_package_scope", "source-version"),
         ("unsatisfied witnessd lock", "engine_lock_witnessd_version", "2.3.3"),
         ("witnessd lock at upper bound", "engine_lock_witnessd_version", "3.0.0"),
-        ("unbounded witnessd requirement", "pyproject_requirement", "witnessd>=2.36.0"),
+        ("unbounded witnessd requirement", "pyproject_requirement", "witnessd>=2.37.0"),
         (
             "mismatched package-plan witnessd requirement",
             "package_plan_requirement",
@@ -378,7 +378,7 @@ def self_test() -> int:
         (
             "mismatched plugin-manifest witnessd requirement",
             "plugin_manifest_requirement",
-            "witnessd>=2.36.0,<4.0.0",
+            "witnessd>=2.37.0,<4.0.0",
         ),
         ("mutable witnessd ref", "engine_lock_witnessd_ref", "main"),
         ("manifest version mismatch", "manifest_witnessd_version", "2.3.2"),

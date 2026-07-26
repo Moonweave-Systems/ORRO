@@ -16,7 +16,7 @@ to witnessd. The post-release target state is: `orro` 0.2.23 is published on PyP
 It becomes true only after `v0.2.23` is tagged and the Trusted-Publishing workflow
 completes; until then, PyPI contains the ORRO product line through 0.2.22. This
 repository is the canonical 0.2.23 source, whose metadata declares
-`witnessd>=2.36.0,<3.0.0`.
+`witnessd>=2.37.0,<3.0.0`.
 
 `published_package: true` means the ORRO product line has published PyPI
 releases; `published_package_scope: product-line` makes that scope explicit. It

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PLAN_PATH = ROOT / "packaging/wrapper-package-plan.v0.json"
 DOC_PATH = ROOT / "docs/packaging-decision.md"
 INVARIANT = "Depone verifies; witnessd executes; ORRO exposes the workflow"
-WITNESSD_REQUIREMENT = "witnessd>=2.36.0,<3.0.0"
+WITNESSD_REQUIREMENT = "witnessd>=2.37.0,<3.0.0"
 
 
 def fail(message: str) -> None:

@@ -16,7 +16,7 @@ SETUP_CFG = ROOT / "setup.cfg"
 PACKAGE_DIR = ROOT / "src/orro_wrapper"
 DOC_PATH = ROOT / "docs/thin-wrapper.md"
 INVARIANT = "Depone verifies; witnessd executes; ORRO exposes the workflow"
-WITNESSD_REQUIREMENT = "witnessd>=2.36.0,<3.0.0"
+WITNESSD_REQUIREMENT = "witnessd>=2.37.0,<3.0.0"
 
 
 def fail(message: str) -> None:

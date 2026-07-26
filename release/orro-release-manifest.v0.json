@@ -10,8 +10,8 @@
   "engines": {
     "witnessd": {
       "repository": "Moonweave-Systems/witnessd",
-      "commit": "a7a22f0190ed57d2a40717d010688cdc4e7f97ee",
-      "version": "2.36.0",
+      "commit": "8ab96fc588ba6b43e90bfddc1d88f1867b4916ae",
+      "version": "2.37.0",
       "role": "execution engine"
     },
     "depone": {

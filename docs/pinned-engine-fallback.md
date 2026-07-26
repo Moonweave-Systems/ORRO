@@ -70,5 +70,5 @@ intentional update PR.
 The post-release target state is: `orro` 0.2.23 is published on PyPI. It becomes
 true only after `v0.2.23` is tagged and the Trusted-Publishing workflow completes;
 until then, PyPI contains the ORRO product line through 0.2.22. This repository is
-the canonical 0.2.23 source, whose metadata declares `witnessd>=2.36.0,<3.0.0`. The current
-engine lock pins witnessd 2.36.0 at tag `v2.36.0`, satisfying that dependency.
+the canonical 0.2.23 source, whose metadata declares `witnessd>=2.37.0,<3.0.0`. The current
+engine lock pins witnessd 2.37.0 at tag `v2.37.0`, satisfying that dependency.
