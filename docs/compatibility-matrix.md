@@ -16,12 +16,12 @@ Depone verifies; witnessd executes; ORRO exposes the workflow.
 
 | Matrix entry | ORRO repo commit | witnessd commit | Depone commit | e2e status | notes |
 | --- | --- | --- | --- | --- | --- |
-| depone-n-witnessd-n | n/a | `889719261951681a1cc4290e3f01e6492a51e9b9` | `b471b47ceb8cc2460e7221375526f63553c18353` | pass | Current locally validated engine pair; witnessd v2.31.0. |
+| depone-n-witnessd-n | n/a | `2fb170d13524b57f3dfc5e48c0b34b09f10662b0` | `b471b47ceb8cc2460e7221375526f63553c18353` | pass | Current locally validated engine pair; witnessd v2.31.1. |
 | depone-n-witnessd-n-1 | n/a | `d601fa86fd8b658e8f4a2cf7fa4b35bde26c554d` | `0e86a55ad10c464d35308a7b6315860a47bcf8a5` | warn | Declared downgrade row, not a release lock. |
 | depone-n-1-witnessd-n | n/a | `90d4bc77b71cecf464f1f8a820d9fe17b308211f` | `b203130b5720c6ef6fc9b7492f085ac5ee733786` | warn | Declared downgrade row, not a release lock. |
-| orro-rc-locked-triplet | `cf69381b7f19ee56dc69a525f61f81f6a2491233` | `889719261951681a1cc4290e3f01e6492a51e9b9` | `b471b47ceb8cc2460e7221375526f63553c18353` | pass | Matches witnessd v2.31.0, `engine-lock/orro-e2e-engine-lock.json`, `release/orro-release-manifest.v0.json`, and `release/compatibility-matrix.v0.json`. |
+| orro-rc-locked-triplet | `e06b622dd666274adfdbf92474c8359d2c9fe2df` | `2fb170d13524b57f3dfc5e48c0b34b09f10662b0` | `b471b47ceb8cc2460e7221375526f63553c18353` | pass | Matches witnessd v2.31.1, `engine-lock/orro-e2e-engine-lock.json`, `release/orro-release-manifest.v0.json`, and `release/compatibility-matrix.v0.json`. |
 
-The locked witnessd revision is release `v2.31.0` (source version 2.31.0). It
+The locked witnessd revision is release `v2.31.1` (source version 2.31.1). It
 satisfies the ORRO 0.2.22 package requirement `witnessd>=2.4.0,<3.0.0`.
 
 Related files:
