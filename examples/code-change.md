@@ -17,7 +17,7 @@ orro proofrun "fix parser bug" \
 orro proofcheck .witnessd/runs/<run-dir> \
   --home .witnessd \
   --out .witnessd/runs/<run-dir>/proofcheck-verdict.json
-orro report .witnessd/runs/<run-dir> --home .witnessd
+orro status .witnessd/runs/<run-dir> --home .witnessd
 ```
 
 The workflow plan is intent, not proof. Actual proof starts with witnessd evidence and Depone proofcheck.

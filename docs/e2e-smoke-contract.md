@@ -27,9 +27,9 @@ The current runner checks:
 - `orro engine-lock --check`
 - `orro flowplan`
 - `orro proofrun`
-- `orro next`
+- `orro auto --dry-run`
 - `orro auto --until-complete`
-- `orro report`
+- `orro status --latest`
 - scout-only artifacts do not proofcheck-pass
 
 The e2e result is test metadata, not proof.
@@ -46,7 +46,7 @@ lock, and asserts:
 - `orro proofrun` emits execution evidence
 - `orro proofcheck` delegates verifier semantics to Depone
 - `orro handoff` requires a passing bound proofcheck verdict
-- `orro report` does not overclaim
+- `orro status` does not overclaim
 - scout-only artifacts do not pass proofcheck
 - auto v0 does not run proofrun
 

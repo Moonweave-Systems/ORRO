@@ -620,6 +620,7 @@ def check_packaging_decision() -> None:
     required_paths = [
         "scripts/check_orro_packaging_decision.py",
         "scripts/check_orro_command_migration.py",
+        "scripts/check_orro_removed_command_docs.py",
         "scripts/check_orro_command_migration_dry_run.py",
         "docs/packaging-decision.md",
         "docs/orro-command-migration.md",
@@ -728,6 +729,7 @@ def check_wrapper() -> None:
         "scripts/orro_build_backend.py",
         "scripts/check_orro_version_coherence.py",
         "scripts/check_orro_command_migration.py",
+        "scripts/check_orro_removed_command_docs.py",
         "docs/thin-wrapper.md",
         "docs/wrapper-distribution.md",
         "docs/orro-command-migration.md",
@@ -832,6 +834,7 @@ def check_no_engine_code() -> None:
             "check_orro_assurance_contract_fixtures.py",
             "check_orro_fallback_policy.py",
             "check_orro_command_migration.py",
+            "check_orro_removed_command_docs.py",
             "check_orro_command_migration_dry_run.py",
             "check_orro_packaging_decision.py",
             "check_orro_repo_contract.py",

@@ -10,8 +10,8 @@ orro flowplan "make the documentation clearer" --root . --profile docs-change --
 After any observed run exists:
 
 ```bash
-orro next .witnessd/runs/<run-dir> --home .witnessd --json
-orro report .witnessd/runs/<run-dir> --home .witnessd
+orro auto --dry-run .witnessd/runs/<run-dir> --home .witnessd --json
+orro status .witnessd/runs/<run-dir> --home .witnessd
 ```
 
 Safe interpretation:

@@ -32,7 +32,7 @@ orro flowplan "fix parser bug" --root . --profile code-change --out .witnessd/wo
 orro proofrun "fix parser bug" --repo . --home .witnessd --workflow-plan .witnessd/workflow-plan.json
 orro proofcheck .witnessd/runs/<run-dir> --home .witnessd --out .witnessd/runs/<run-dir>/proofcheck-verdict.json
 orro handoff .witnessd/runs/<run-dir> --out .witnessd/runs/<run-dir>/orro-handoff.json
-orro report .witnessd/runs/<run-dir> --home .witnessd
+orro status .witnessd/runs/<run-dir> --home .witnessd
 ```
 
 Support surfaces:
@@ -45,11 +45,15 @@ Support surfaces:
   Gemini read-only review lane through witnessd
 - `orro flowplan --profile review-only --lane-adapter agy`: route a
   Google Antigravity read-only review lane through witnessd
-- `orro next`: non-executing continuation gate
 - `orro auto --dry-run`: recommendation only
 - `orro auto --once`: one safe post-run step only
 - `orro auto --until-complete`: bounded proofcheck/handoff loop only
-- `orro report`: human-facing summary
+- `orro status <run-dir> | --latest`: human-facing summary
+
+Canonical invocation rule: use the ORRO-owned `orro` command for operator-facing
+commands. Wrapper-owned commands (`boundary`, `self-test`, and explicit
+`delegate`) are handled by ORRO; workflow commands are delegated to witnessd,
+with `orro delegate -- <command>` available when that delegation must be explicit.
 
 `orro auto` v0 does not run proofrun or workers.
 

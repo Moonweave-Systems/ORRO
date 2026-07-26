@@ -29,9 +29,9 @@ Pinned-engine smoke checks should:
 5. Run `orro proofrun`.
 6. Run `orro proofcheck`.
 7. Run `orro handoff`.
-8. Run `orro report`.
+8. Run `orro status --latest`.
 9. Assert scout-only artifacts do not pass proofcheck.
-10. Assert report does not overclaim.
+10. Assert status does not overclaim.
 11. Assert handoff requires proofcheck.
 12. Assert auto v0 does not run proofrun.
 

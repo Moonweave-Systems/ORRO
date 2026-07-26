@@ -7,7 +7,7 @@ orro advise "verify existing evidence" --repo . --home .witnessd --json
 orro proofcheck .witnessd/runs/<run-dir> \
   --home .witnessd \
   --out .witnessd/runs/<run-dir>/proofcheck-verdict.json
-orro report .witnessd/runs/<run-dir> --home .witnessd
+orro status .witnessd/runs/<run-dir> --home .witnessd
 ```
 
 Verification-only should recommend proofcheck over proofrun. Depone verifies persisted evidence bytes; ORRO does not become the verifier.
