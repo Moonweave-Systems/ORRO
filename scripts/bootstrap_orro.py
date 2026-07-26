@@ -27,6 +27,7 @@ SCHEMA_VERSION = "0.1"
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 ZERO_COMMIT = "0" * 40
 FALSE_BOUNDARY_KEYS = ("approves_merge", "raises_assurance", "executes_commands", "verifies_evidence")
+DEPONE_RUNTIME_IDENTITY_ERROR = "ERR_ORRO_BOOTSTRAP_DEPONE_RUNTIME_IDENTITY_MISMATCH"
 
 
 class BootstrapError(RuntimeError):
@@ -180,6 +181,13 @@ def bootstrap_plan(mode: str, workspace: Path, lock_path: Path, lock: dict[str, 
                 "verifies_evidence": False,
             },
             {
+                "name": "install Depone editable",
+                "action": "python3 -m pip install -e <depone-root>",
+                "requires_explicit_flag": "--install-witnessd",
+                "executes_engine": False,
+                "verifies_evidence": False,
+            },
+            {
                 "name": "install ORRO wrapper last",
                 "action": "python3 -m pip install --no-deps -e <ORRO-root>",
                 "requires_explicit_flag": "--install-witnessd",
@@ -222,7 +230,115 @@ def git_head(root: Path, label: str) -> str:
     return commit
 
 
-def check_existing(witnessd_root: Path, depone_root: Path, lock_path: Path, lock: dict[str, Any]) -> dict[str, Any]:
+def depone_source_version(depone_root: Path) -> str:
+    pyproject = depone_root / "pyproject.toml"
+    try:
+        text = pyproject.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise BootstrapError(
+            DEPONE_RUNTIME_IDENTITY_ERROR,
+            f"could not read the Depone source version from {pyproject}",
+            {"path": str(pyproject), "error": str(exc)},
+        ) from exc
+    in_project = False
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("["):
+            in_project = stripped == "[project]"
+            continue
+        if in_project and stripped.startswith("version") and "=" in stripped:
+            version = stripped.split("=", 1)[1].strip().strip('"').strip("'")
+            if version:
+                return version
+    raise BootstrapError(
+        DEPONE_RUNTIME_IDENTITY_ERROR,
+        f"Depone source does not declare a project version in {pyproject}",
+        {"path": str(pyproject)},
+    )
+
+
+def depone_runtime_identity(python: Path, depone_root: Path, locked_commit: str, checkout_commit: str) -> dict[str, Any]:
+    source_version = depone_source_version(depone_root)
+    module_probe = subprocess.run(
+        [
+            str(python),
+            "-c",
+            (
+                "import json, depone; "
+                "print(json.dumps({"
+                "'depone_file': depone.__file__, "
+                "'module_version': getattr(depone, '__version__', None)"
+                "}))"
+            ),
+        ],
+        env={**os.environ, "PYTHONPATH": os.pathsep.join([str(depone_root), os.environ.get("PYTHONPATH", "")])},
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    metadata_env = os.environ.copy()
+    metadata_env.pop("PYTHONPATH", None)
+    metadata_probe = subprocess.run(
+        [str(python), "-c", "import importlib.metadata as metadata; print(metadata.version('depone'))"],
+        env=metadata_env,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if module_probe.returncode != 0 or metadata_probe.returncode != 0:
+        raise BootstrapError(
+            DEPONE_RUNTIME_IDENTITY_ERROR,
+            "could not inspect the Depone runtime; repair with "
+            f"git -C {depone_root} checkout {locked_commit} && {python} -m pip install -e {depone_root}",
+            {
+                "module_stdout": module_probe.stdout,
+                "module_stderr": module_probe.stderr,
+                "metadata_stdout": metadata_probe.stdout,
+                "metadata_stderr": metadata_probe.stderr,
+            },
+        )
+    try:
+        imported = json.loads(module_probe.stdout)
+    except json.JSONDecodeError as exc:
+        raise BootstrapError(
+            DEPONE_RUNTIME_IDENTITY_ERROR,
+            "Depone runtime identity probe did not emit JSON; repair with "
+            f"git -C {depone_root} checkout {locked_commit} && {python} -m pip install -e {depone_root}",
+            {"stdout": module_probe.stdout, "stderr": module_probe.stderr},
+        ) from exc
+
+    identity = {
+        "depone_file": imported.get("depone_file"),
+        "installed_version": metadata_probe.stdout.strip(),
+        "module_version": imported.get("module_version"),
+        "source_version": source_version,
+        "checkout_commit": checkout_commit,
+        "locked_commit": locked_commit,
+    }
+    mismatches: list[str] = []
+    try:
+        imported_path = Path(str(identity["depone_file"])).resolve()
+        imported_path.relative_to(depone_root.resolve())
+    except (TypeError, ValueError):
+        mismatches.append("depone.__file__ is outside the locked checkout")
+    if identity["installed_version"] != source_version:
+        mismatches.append("installed distribution version differs from source version")
+    if identity["module_version"] != source_version:
+        mismatches.append("depone.__version__ differs from source version")
+    if checkout_commit != locked_commit:
+        mismatches.append("checkout commit differs from locked commit")
+    if mismatches:
+        repair = f"git -C {depone_root} checkout {locked_commit} && {python} -m pip install -e {depone_root}"
+        raise BootstrapError(
+            DEPONE_RUNTIME_IDENTITY_ERROR,
+            "Depone runtime identity disagreement (" + "; ".join(mismatches) + "); "
+            f"repair with: {repair}",
+            {"identity": identity, "mismatches": mismatches, "repair_command": repair},
+        )
+    return identity
+
+
+def check_existing(witnessd_root: Path, depone_root: Path, lock_path: Path, lock: dict[str, Any], *, python: Path | None = None) -> dict[str, Any]:
     if not witnessd_root.is_dir():
         raise BootstrapError("ERR_ORRO_BOOTSTRAP_ENGINE_ROOT_MISSING", "witnessd root is missing", {"path": str(witnessd_root)})
     if not depone_root.is_dir():
@@ -246,6 +362,23 @@ def check_existing(witnessd_root: Path, depone_root: Path, lock_path: Path, lock
         },
     ]
     matched = all(step["status"] == "pass" for step in steps)
+    if not matched:
+        receipt = {
+            "kind": "orro-bootstrap-receipt",
+            "schema_version": SCHEMA_VERSION,
+            "mode": "check-existing",
+            "engine_lock": lock_summary(lock_path, lock),
+            "engine_lock_matched": False,
+            "witnessd_root": str(witnessd_root),
+            "depone_root": str(depone_root),
+            "steps": steps,
+            "not_proof": True,
+            "not_verifier_truth": True,
+            "boundary": boundary(),
+        }
+        raise BootstrapError("ERR_ORRO_BOOTSTRAP_ENGINE_LOCK_MISMATCH", "local engine roots do not match engine lock", {"receipt": receipt})
+    runtime = depone_runtime_identity(python or Path(sys.executable), depone_root, depone_expected, depone_actual)
+    steps.append({"name": "check Depone runtime identity", "status": "pass", "identity": runtime})
     receipt = {
         "kind": "orro-bootstrap-receipt",
         "schema_version": SCHEMA_VERSION,
@@ -259,8 +392,6 @@ def check_existing(witnessd_root: Path, depone_root: Path, lock_path: Path, lock
         "not_verifier_truth": True,
         "boundary": boundary(),
     }
-    if not matched:
-        raise BootstrapError("ERR_ORRO_BOOTSTRAP_ENGINE_LOCK_MISMATCH", "local engine roots do not match engine lock", {"receipt": receipt})
     return receipt
 
 
@@ -477,6 +608,10 @@ def execute_bootstrap(workspace: Path, lock_path: Path, lock: dict[str, Any], *,
     ]
     if install_witnessd:
         require_virtual_environment(Path(sys.prefix), Path(sys.base_prefix))
+        depone_install = run_command([sys.executable, "-m", "pip", "install", "-e", str(depone_root)])
+        steps.append({"name": "install Depone editable", "status": "pass", "command": depone_install, "executes_engine": False, "verifies_evidence": False})
+        runtime = depone_runtime_identity(Path(sys.executable), depone_root, lock["depone"]["commit"], git_head(depone_root, "Depone"))
+        steps.append({"name": "verify Depone runtime identity", "status": "pass", "identity": runtime, "executes_engine": False, "verifies_evidence": False})
         install_step = run_command([sys.executable, "-m", "pip", "install", "-e", str(witnessd_root)])
         steps.append({"name": "install witnessd editable", "status": "pass", "command": install_step, "executes_engine": False, "verifies_evidence": False})
         wrapper_install = run_command([sys.executable, "-m", "pip", "install", "--no-deps", "-e", str(ROOT)])

@@ -31,13 +31,17 @@ virtual environment's Python. Bootstrap prepares the pinned
 
 The ORRO-owned `orro` command delegates to witnessd. This repository is the
 canonical source of the published product/distribution wrapper package.
-Both distributions install an `orro` console script, so bootstrap installs the
-ORRO wrapper after the pinned editable witnessd install and then explicitly
+Both engine distributions install their runtime packages from the pinned
+checkouts (Depone is not published on PyPI), so bootstrap installs Depone and
+witnessd editable before installing the ORRO wrapper last and then explicitly
 links both the shared environment's `bin/orro` and `~/.local/bin/orro` to
 `bin/orro-wrapper`. Bootstrap verifies the `orro_wrapper.cli:main` entry-point
 metadata, the non-engine wrapper boundary, and real `flowplan --help`
-delegation before it succeeds. `orro-wrapper` remains available, and the pinned
-witnessd compatibility shim remains reachable with `python -m orro`.
+delegation before it succeeds. It also records Depone's imported module path,
+installed distribution version, source-declared version, and locked commit;
+these must agree or bootstrap fails closed with a repair command. `--check-existing`
+reports the same runtime identity. `orro-wrapper` remains available, and the
+pinned witnessd compatibility shim remains reachable with `python -m orro`.
 
 ## Bootstrap Planner
 
