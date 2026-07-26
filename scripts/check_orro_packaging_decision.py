@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PLAN_PATH = ROOT / "packaging/wrapper-package-plan.v0.json"
 DOC_PATH = ROOT / "docs/packaging-decision.md"
 INVARIANT = "Depone verifies; witnessd executes; ORRO exposes the workflow"
-WITNESSD_REQUIREMENT = "witnessd>=2.4.0,<3.0.0"
+WITNESSD_REQUIREMENT = "witnessd>=2.37.0,<3.0.0"
 
 
 def fail(message: str) -> None:
@@ -67,8 +67,8 @@ def check_plan() -> None:
         fail("wrapper package plan status must be release-candidate")
     if plan.get("distribution_name") != "orro":
         fail("wrapper package plan distribution_name must be orro")
-    if plan.get("source_version") != "0.2.22":
-        fail("wrapper package plan source_version must be 0.2.22")
+    if plan.get("source_version") != "0.2.23":
+        fail("wrapper package plan source_version must be 0.2.23")
     if plan.get("current_command_source") != "ORRO-owned orro console script":
         fail("current command source must be ORRO-owned")
 
@@ -123,7 +123,7 @@ def check_docs() -> None:
     require_contains("packaging decision doc", text, "not package publish")
     require_contains("packaging decision doc", text, "witnessd-hosted")
     require_contains("packaging decision doc", text, "no engine code")
-    require_contains("packaging decision doc", text, "`orro` 0.2.22 is published on PyPI")
+    require_contains("packaging decision doc", text, "`orro` 0.2.23 is published on PyPI")
     require_contains("packaging decision doc", text, WITNESSD_REQUIREMENT)
     require_contains("packaging decision doc", text, "proofrun")
     require_contains("packaging decision doc", text, "proofcheck")

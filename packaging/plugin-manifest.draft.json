@@ -7,12 +7,12 @@
   "entrypoint_plan": {
     "current": "ORRO-owned orro console script delegating to witnessd",
     "compatibility_alias": "orro-wrapper",
-    "distribution": "orro 0.2.22 source package"
+    "distribution": "orro 0.2.23 source package"
   },
   "engine_dependencies": {
     "witnessd": {
       "repository": "Moonweave-Systems/witnessd",
-      "package_requirement": "witnessd>=2.4.0,<3.0.0"
+      "package_requirement": "witnessd>=2.37.0,<3.0.0"
     },
     "depone": "Moonweave-Systems/Depone"
   },

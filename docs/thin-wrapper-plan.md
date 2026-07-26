@@ -1,9 +1,9 @@
 # Thin Wrapper Plan
 
-The post-release target state is: `orro` 0.2.22 is published on PyPI. It becomes
-true only after `v0.2.22` is tagged and the Trusted-Publishing workflow completes;
-until then, PyPI contains the ORRO product line through 0.2.15. The ORRO repository
-is the canonical 0.2.22 source, whose metadata declares `witnessd>=2.4.0,<3.0.0`.
+The post-release target state is: `orro` 0.2.23 is published on PyPI. It becomes
+true only after `v0.2.23` is tagged and the Trusted-Publishing workflow completes;
+until then, PyPI contains the ORRO product line through 0.2.22. The ORRO repository
+is the canonical 0.2.23 source, whose metadata declares `witnessd>=2.37.0,<3.0.0`.
 
 ## Current State
 
@@ -57,7 +57,7 @@ Depone verifies; witnessd executes; ORRO exposes the workflow.
 The packaging decision is recorded in `docs/packaging-decision.md` and
 `packaging/wrapper-package-plan.v0.json`. It is product metadata, not package
 publish. It records the published package reality, the ORRO-owned command, the
-`witnessd>=2.4.0,<3.0.0` dependency, and the requirement that the package contain no
+`witnessd>=2.37.0,<3.0.0` dependency, and the requirement that the package contain no
 engine code.
 
 The pinned-engine fallback is recorded in `docs/pinned-engine-fallback.md` and
