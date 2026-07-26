@@ -49,7 +49,7 @@ Current split:
 ORRO turns a goal into an evidence-governed workflow:
 
 ```text
-advise -> init/doctor/engine-lock -> scout -> flowplan -> proofrun -> proofcheck -> handoff -> report
+advise -> init/doctor/engine-lock -> scout -> flowplan -> proofrun -> proofcheck -> handoff -> status
 ```
 
 This repository is the product, documentation, examples, distribution, and
@@ -208,6 +208,11 @@ The executable `orro` command is ORRO-owned, thin, and delegates to witnessd.
 The command migration is documented in
 [`docs/orro-command-migration.md`](docs/orro-command-migration.md).
 
+Canonical invocation rule: use `orro` for operator-facing commands. Wrapper-owned
+commands (`boundary`, `self-test`, and explicit `delegate`) are handled by ORRO;
+workflow commands are delegated to witnessd, with `orro delegate -- <command>`
+as the explicit delegated form.
+
 The migration does not publish a package, does not move engine code, and does
 not change verifier or runtime semantics. `orro-wrapper` remains a compatibility
 command for the same thin wrapper module.
@@ -266,7 +271,7 @@ orro flowplan "fix parser bug" --root . --profile code-change --out .witnessd/wo
 orro proofrun "fix parser bug" --repo . --home .witnessd --workflow-plan .witnessd/workflow-plan.json
 orro proofcheck .witnessd/runs/<run-dir> --home .witnessd --out .witnessd/runs/<run-dir>/proofcheck-verdict.json
 orro handoff .witnessd/runs/<run-dir> --out .witnessd/runs/<run-dir>/orro-handoff.json
-orro report .witnessd/runs/<run-dir> --home .witnessd
+orro status .witnessd/runs/<run-dir> --home .witnessd
 ```
 
 ## Trust Boundaries

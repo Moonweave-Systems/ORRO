@@ -7,7 +7,7 @@ user
           -> evidence artifacts
       -> Depone verifier
           -> verdict artifacts
-      -> ORRO report/handoff
+      -> ORRO status/handoff
 ```
 
 ```text

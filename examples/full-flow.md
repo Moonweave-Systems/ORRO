@@ -26,13 +26,13 @@ orro proofrun "fix parser bug" \
   --workflow-plan .witnessd/workflow-plan.json \
   --role-lane-plan .witnessd/role-lane-plan.json
 
-orro next .witnessd/runs/<run-dir> --home .witnessd --json
+orro auto --dry-run .witnessd/runs/<run-dir> --home .witnessd --json
 orro proofcheck .witnessd/runs/<run-dir> \
   --home .witnessd \
   --out .witnessd/runs/<run-dir>/proofcheck-verdict.json
 orro handoff .witnessd/runs/<run-dir> \
   --out .witnessd/runs/<run-dir>/orro-handoff.json
-orro report .witnessd/runs/<run-dir> --home .witnessd
+orro status .witnessd/runs/<run-dir> --home .witnessd
 ```
 
 `proofcheck` must pass before formal handoff. Handoff is review packaging, not approval. Report is summary, not proof.

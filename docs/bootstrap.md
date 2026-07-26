@@ -31,8 +31,10 @@ not run proofrun, proofcheck, handoff, auto, live models, or MCP calls.
 
 ## Check Existing
 
-`--check-existing` inspects local engine roots and compares their `HEAD` commits
-to the pinned engine lock.
+`--check-existing` inspects local engine roots, compares their `HEAD` commits to
+the pinned engine lock, and reports Depone's runtime identity: imported module
+path, installed distribution version, source-declared version, and locked
+commit. All four must agree.
 
 ```bash
 python3 scripts/bootstrap_orro.py \
@@ -66,8 +68,8 @@ python3 scripts/bootstrap_orro.py \
 ```
 
 `--execute` may clone witnessd and Depone and check out the pinned commits. It
-does not run proofrun, proofcheck, handoff, or auto. Editable witnessd install is
-separate and requires the explicit `--install-witnessd` flag:
+does not run proofrun, proofcheck, handoff, or auto. Editable Depone and witnessd
+installs require the explicit `--install-witnessd` flag:
 
 ```bash
 /usr/bin/python3 -m venv ~/.local/share/orro/venv
@@ -84,7 +86,7 @@ Bootstrap rejects `--install-witnessd` outside a virtual environment so it
 cannot rewrite a system interpreter's command directory.
 
 Both ORRO and witnessd publish an `orro` console script. After installing the
-pinned editable witnessd, bootstrap installs the ORRO wrapper last and
+pinned editable Depone and witnessd, bootstrap installs the ORRO wrapper last and
 explicitly links the invoking environment's `bin/orro` plus
 `~/.local/bin/orro` to `bin/orro-wrapper`. This makes the PATH-facing owner
 deterministic instead of depending on pip install order. Bootstrap then checks

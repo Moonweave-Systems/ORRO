@@ -6,6 +6,12 @@
   "current_wrapper_command": "orro-wrapper",
   "target_command": "orro",
   "migration_phase": "owned-thin-wrapper",
+  "removed_commands": {
+    "sketch": "advise --mode sketch",
+    "trace": "advise --mode trace",
+    "next": "auto --dry-run",
+    "report": "status <run-dir> | --latest"
+  },
   "owns_orro_command_now": true,
   "adds_orro_console_script": true,
   "requires_separate_migration_wave": false,

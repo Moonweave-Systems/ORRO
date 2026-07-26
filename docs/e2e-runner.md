@@ -64,7 +64,7 @@ fetch, update, or mutate engine repositories.
 The happy path runs:
 
 ```text
-advise -> init -> doctor -> engine-lock -> flowplan -> proofrun -> next -> auto --until-complete -> report
+advise -> init -> doctor -> engine-lock -> flowplan -> proofrun -> auto --dry-run -> auto --until-complete -> status
 ```
 
 The negative path checks that scout-only artifacts do not proofcheck-pass or
