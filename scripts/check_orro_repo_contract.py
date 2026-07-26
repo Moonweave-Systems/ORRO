@@ -840,6 +840,7 @@ def check_no_engine_code() -> None:
             "check_orro_repo_contract.py",
             "check_orro_release_manifest.py",
             "check_orro_release_state.py",
+            "check_orro_engine_dependency.py",
             "check_compatibility_matrix.py",
             "check_orro_version_coherence.py",
             "check_orro_wrapper.py",
