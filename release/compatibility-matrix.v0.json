@@ -10,10 +10,10 @@
       "id": "depone-n-witnessd-n",
       "type": "engine-pair",
       "depone_commit": "b471b47ceb8cc2460e7221375526f63553c18353",
-      "witnessd_commit": "889719261951681a1cc4290e3f01e6492a51e9b9",
+      "witnessd_commit": "2fb170d13524b57f3dfc5e48c0b34b09f10662b0",
       "status": "pass",
       "notes": "Current locally validated engine pair; witnessd commit is published on the configured remote.",
-      "witnessd_version": "2.31.0"
+      "witnessd_version": "2.31.1"
     },
     {
       "id": "depone-n-witnessd-n-1",
@@ -34,14 +34,14 @@
     {
       "id": "orro-rc-locked-triplet",
       "type": "product-triplet",
-      "orro_commit": "cf69381b7f19ee56dc69a525f61f81f6a2491233",
+      "orro_commit": "e06b622dd666274adfdbf92474c8359d2c9fe2df",
       "depone_commit": "b471b47ceb8cc2460e7221375526f63553c18353",
-      "witnessd_commit": "889719261951681a1cc4290e3f01e6492a51e9b9",
+      "witnessd_commit": "2fb170d13524b57f3dfc5e48c0b34b09f10662b0",
       "status": "pass",
       "engine_lock": "engine-lock/orro-e2e-engine-lock.json",
       "release_manifest": "release/orro-release-manifest.v0.json",
       "notes": "ORRO release-candidate base with the updated immutable engine triplet.",
-      "witnessd_version": "2.31.0"
+      "witnessd_version": "2.31.1"
     }
   ],
   "boundary": {
