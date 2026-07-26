@@ -72,5 +72,7 @@ jobs:
         run: python3 scripts/update_orro_engine_lock.py --self-test
       - name: Bootstrap helper self-test
         run: python3 scripts/bootstrap_orro.py --self-test
+      - name: Removed command documentation self-test
+        run: python3 scripts/check_orro_removed_command_docs.py --self-test
       - name: Check whitespace
         run: git diff --check

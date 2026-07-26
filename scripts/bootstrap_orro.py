@@ -728,6 +728,81 @@ def self_test() -> int:
             lambda: check_existing(witnessd_repo, depone_repo, mismatch, mismatch_lock),
             checks,
         )
+
+        runtime_root = tmp / "runtime-Depone"
+        runtime_root.mkdir()
+        write_text(runtime_root / "pyproject.toml", '[project]\nname = "depone"\nversion = "1.2.3"\n')
+        probe_config = tmp / "runtime-probe.json"
+        probe = write_text(
+            tmp / "runtime-probe",
+            "#!/usr/bin/python3\n"
+            "import json, sys\n"
+            f"config = json.loads(open({str(probe_config)!r}, encoding='utf-8').read())\n"
+            "if config.get('unrunnable'):\n"
+            "    raise SystemExit(1)\n"
+            "if 'import json, depone;' in sys.argv[-1]:\n"
+            "    print(config.get('module_stdout', ''))\n"
+            "else:\n"
+            "    print(config.get('installed_version', ''))\n",
+        )
+        probe.chmod(0o755)
+        locked_runtime_commit = "a" * 40
+
+        def write_runtime_probe(**overrides: Any) -> None:
+            payload = {
+                "module_stdout": json.dumps(
+                    {"depone_file": str(runtime_root / "depone" / "__init__.py"), "module_version": "1.2.3"}
+                ),
+                "installed_version": "1.2.3",
+            }
+            payload.update(overrides)
+            probe_config.write_text(json.dumps(payload), encoding="utf-8")
+
+        write_runtime_probe()
+        identity = depone_runtime_identity(probe, runtime_root, locked_runtime_commit, locked_runtime_commit)
+        assert identity["depone_file"] == str(runtime_root / "depone" / "__init__.py")
+        assert identity["installed_version"] == identity["module_version"] == identity["source_version"] == "1.2.3"
+        assert identity["checkout_commit"] == identity["locked_commit"] == locked_runtime_commit
+        checks.append({"name": "runtime_identity_all_facts_agree", "status": "pass"})
+
+        write_runtime_probe(installed_version="9.9.9")
+        try:
+            depone_runtime_identity(probe, runtime_root, locked_runtime_commit, locked_runtime_commit)
+        except BootstrapError as exc:
+            assert exc.code == DEPONE_RUNTIME_IDENTITY_ERROR
+            assert exc.details["mismatches"] == ["installed distribution version differs from source version"]
+            checks.append({"name": "runtime_identity_installed_version_mismatch", "status": "pass", "code": exc.code})
+        else:
+            raise AssertionError("runtime identity installed-version mismatch did not fail")
+
+        write_runtime_probe(
+            module_stdout=json.dumps(
+                {"depone_file": str(tmp / "outside" / "depone" / "__init__.py"), "module_version": "1.2.3"}
+            )
+        )
+        try:
+            depone_runtime_identity(probe, runtime_root, locked_runtime_commit, locked_runtime_commit)
+        except BootstrapError as exc:
+            assert exc.code == DEPONE_RUNTIME_IDENTITY_ERROR
+            assert exc.details["mismatches"] == ["depone.__file__ is outside the locked checkout"]
+            checks.append({"name": "runtime_identity_module_path_mismatch", "status": "pass", "code": exc.code})
+        else:
+            raise AssertionError("runtime identity module-path mismatch did not fail")
+
+        write_runtime_probe(module_stdout="not-json")
+        expect_error(
+            "runtime_identity_probe_no_json",
+            DEPONE_RUNTIME_IDENTITY_ERROR,
+            lambda: depone_runtime_identity(probe, runtime_root, locked_runtime_commit, locked_runtime_commit),
+            checks,
+        )
+        write_runtime_probe(unrunnable=True)
+        expect_error(
+            "runtime_identity_probe_unrunnable",
+            DEPONE_RUNTIME_IDENTITY_ERROR,
+            lambda: depone_runtime_identity(probe, runtime_root, locked_runtime_commit, locked_runtime_commit),
+            checks,
+        )
     result = {
         "kind": "orro-bootstrap-self-test-result",
         "schema_version": SCHEMA_VERSION,
