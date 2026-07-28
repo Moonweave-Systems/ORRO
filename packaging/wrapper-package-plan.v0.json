@@ -4,7 +4,7 @@
   "status": "release-candidate",
   "package_goal": "single user-facing ORRO install that prepares and invokes pinned Depone and witnessd engines",
   "distribution_name": "orro",
-  "source_version": "0.2.23",
+  "source_version": "0.2.24",
   "published_pypi_versions": [
     "0.0.1",
     "0.0.2",
@@ -60,7 +60,7 @@
     {
       "phase": "published-package",
       "status": "current",
-      "description": "Track the published ORRO product line through 0.2.22 and prepare source 0.2.23 for the tag-triggered Trusted-Publishing workflow.",
+      "description": "Track the published ORRO product line through 0.2.22 and prepare source 0.2.24 for the tag-triggered Trusted-Publishing workflow.",
       "contains_engine_logic": false
     }
   ],
@@ -68,7 +68,7 @@
     "witnessd": {
       "repository": "Moonweave-Systems/witnessd",
       "role": "execution engine",
-      "package_requirement": "witnessd>=2.37.0,<3.0.0"
+      "package_requirement": "witnessd>=2.40.0,<3.0.0"
     },
     "depone": {
       "repository": "Moonweave-Systems/Depone",
