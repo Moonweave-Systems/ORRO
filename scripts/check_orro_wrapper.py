@@ -119,6 +119,7 @@ def check_help_discoverability() -> None:
     # tiered so the product is discoverable rather than hidden behind `delegate`.
     authoritative_commands = [
         "setup",
+        "skill",
         "init",
         "advise",
         "scout",
@@ -133,16 +134,15 @@ def check_help_discoverability() -> None:
         "check",
         "demo",
         "status",
-        "tidy",
-        "task",
-        "lock",
+        "workspace",
         "auto",
         "team",
         "doctor",
         "engine-lock",
     ]
-    for command in authoritative_commands:
-        require_contains("wrapper help", help_text, command)
+    authoritative_line = "  " + ", ".join(authoritative_commands)
+    require_contains("wrapper help", help_text, "Authoritative commands:")
+    require_contains("wrapper help", help_text, authoritative_line)
     require_contains("wrapper help", help_text, "Start here:")
     require_contains("wrapper help", help_text, "orro demo")
     require_contains("wrapper help", help_text, "orro flow <goal>")

@@ -158,15 +158,24 @@ Workflow:
   advise       routes the goal itself: bug-shaped -> trace advisory, new work -> sketch advisory (--mode overrides)
   ship         push a ship-ready branch and optionally open a PR (evidence-gated); merge approval stays human
 
-Removed aliases (2.27.0): sketch/trace -> advise --mode ..., next -> auto --dry-run, report -> status <run-dir> | --latest
+Automation:
+  auto, team
 
 Project legibility:
   status       roadmap items with evidence-bound state + off-plan runs + workspace summary
-  tidy         inventory (default) and safe cleanup of run worktrees (--apply)
-  task         persistent per-item task worktree lifecycle (begin + optional open hook)
+  workspace begin
+               persistent per-item task worktree lifecycle (begin + optional open hook)
+  workspace tidy
+               inventory (default) and safe cleanup of run worktrees (--apply)
 
-Setup / advanced:
-  setup, init, advise, auto, team, engine-lock, lock, advisory-provenance-check
+Setup / diagnostics:
+  setup, skill, init, doctor, engine-lock, advisory-provenance-check
+
+Removed aliases:
+  sketch/trace -> advise --mode ..., next -> auto --dry-run, report -> status <run-dir> | --latest, lock -> engine-lock
+
+Authoritative commands:
+  setup, skill, init, advise, scout, flow, flowplan, proofrun, proofcheck, advisory-provenance-check, handoff, ship, review, check, demo, status, workspace, auto, team, doctor, engine-lock
 
 Try it in 30s (no AI adapter):
   orro demo

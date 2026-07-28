@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PLAN_PATH = ROOT / "packaging/command-migration-plan.v0.json"
 DOC_SUFFIXES = {".md", ".rst", ".txt"}
-ALLOWED_PATH_PARTS = {"fixtures", "migration", "compatibility"}
+ALLOWED_PATH_PARTS = {".venv", "fixtures", "migration", "compatibility"}
 
 
 def fail(message: str) -> None:
@@ -57,7 +57,10 @@ def scan(pattern: re.Pattern[str]) -> list[str]:
 
 
 def self_test() -> None:
-    pattern = violation_pattern({"next": "auto --dry-run", "report": "status --latest"})
+    commands = removed_commands()
+    assert commands["lock"] == "engine-lock"
+    pattern = violation_pattern(commands)
+    assert pattern.search("orro lock --json")
     assert pattern.search("orro next")
     assert pattern.search("orro report run")
     assert not pattern.search("orro status --latest")
