@@ -334,30 +334,30 @@ def validate_release_state(state: dict[str, Any]) -> None:
 
 def self_test() -> int:
     parsed_version, parsed_requirement = parse_pyproject(
-        '[project]\nversion = "0.1.0"\ndependencies = [\n  "example>=1",\n  "witnessd>=2.37.0,<3.0.0",\n]\n'
+        '[project]\nversion = "0.1.0"\ndependencies = [\n  "example>=1",\n  "witnessd>=2.40.0,<3.0.0",\n]\n'
     )
     assert parsed_version == "0.1.0"
-    assert parsed_requirement == "witnessd>=2.37.0,<3.0.0"
+    assert parsed_requirement == "witnessd>=2.40.0,<3.0.0"
     base: dict[str, Any] = {
-        "pyproject_version": "0.2.23",
-        "setup_cfg_version": "0.2.23",
-        "pyproject_requirement": "witnessd>=2.37.0,<3.0.0",
-        "setup_cfg_requirement": "witnessd>=2.37.0,<3.0.0",
-        "package_plan_requirement": "witnessd>=2.37.0,<3.0.0",
-        "plugin_manifest_requirement": "witnessd>=2.37.0,<3.0.0",
+        "pyproject_version": "0.2.24",
+        "setup_cfg_version": "0.2.24",
+        "pyproject_requirement": "witnessd>=2.40.0,<3.0.0",
+        "setup_cfg_requirement": "witnessd>=2.40.0,<3.0.0",
+        "package_plan_requirement": "witnessd>=2.40.0,<3.0.0",
+        "plugin_manifest_requirement": "witnessd>=2.40.0,<3.0.0",
         "published_package": True,
         "published_package_scope": "product-line",
-        "engine_lock_witnessd_version": "2.37.0",
-        "engine_lock_witnessd_ref": "v2.37.0",
-        "manifest_witnessd_version": "2.37.0",
-        "package_plan_version": "0.2.23",
+        "engine_lock_witnessd_version": "2.40.0",
+        "engine_lock_witnessd_ref": "v2.40.0",
+        "manifest_witnessd_version": "2.40.0",
+        "package_plan_version": "0.2.24",
         "package_plan_status": "release-candidate",
         "package_plan_published_versions": ["0.0.1", "0.0.2", "0.0.3", "0.1.0", "0.1.1", "0.2.0", "0.2.1", "0.2.2", "0.2.3", "0.2.4", "0.2.5", "0.2.6", "0.2.7", "0.2.8", "0.2.9", "0.2.10", "0.2.11", "0.2.12", "0.2.13", "0.2.14", "0.2.15", "0.2.16", "0.2.17", "0.2.18", "0.2.19", "0.2.20", "0.2.21", "0.2.22"],
         "package_plan_published_package": True,
         "package_plan_published_package_scope": "product-line",
         "docs": {
             "README.md": (
-                "The post-release target state is: `orro` 0.2.23 is published on PyPI. "
+                "The post-release target state is: `orro` 0.2.24 is published on PyPI. "
                 "It becomes true only after Trusted Publishing completes."
             )
         },
@@ -369,7 +369,7 @@ def self_test() -> int:
         ("ambiguous wrapper publication scope", "published_package_scope", "source-version"),
         ("unsatisfied witnessd lock", "engine_lock_witnessd_version", "2.3.3"),
         ("witnessd lock at upper bound", "engine_lock_witnessd_version", "3.0.0"),
-        ("unbounded witnessd requirement", "pyproject_requirement", "witnessd>=2.37.0"),
+        ("unbounded witnessd requirement", "pyproject_requirement", "witnessd>=2.40.0"),
         (
             "mismatched package-plan witnessd requirement",
             "package_plan_requirement",
@@ -378,7 +378,7 @@ def self_test() -> int:
         (
             "mismatched plugin-manifest witnessd requirement",
             "plugin_manifest_requirement",
-            "witnessd>=2.37.0,<4.0.0",
+            "witnessd>=2.40.0,<4.0.0",
         ),
         ("mutable witnessd ref", "engine_lock_witnessd_ref", "main"),
         ("manifest version mismatch", "manifest_witnessd_version", "2.3.2"),
@@ -397,7 +397,7 @@ def self_test() -> int:
         (
             "unreleased source listed as published",
             "package_plan_published_versions",
-            ["0.0.1", "0.0.2", "0.0.3", "0.1.0", "0.1.1", "0.2.0", "0.2.1", "0.2.2", "0.2.3", "0.2.4", "0.2.5", "0.2.6", "0.2.7", "0.2.8", "0.2.9", "0.2.10", "0.2.11", "0.2.12", "0.2.13", "0.2.14", "0.2.15", "0.2.16", "0.2.17", "0.2.18", "0.2.19", "0.2.20", "0.2.21", "0.2.22", "0.2.23"],
+            ["0.0.1", "0.0.2", "0.0.3", "0.1.0", "0.1.1", "0.2.0", "0.2.1", "0.2.2", "0.2.3", "0.2.4", "0.2.5", "0.2.6", "0.2.7", "0.2.8", "0.2.9", "0.2.10", "0.2.11", "0.2.12", "0.2.13", "0.2.14", "0.2.15", "0.2.16", "0.2.17", "0.2.18", "0.2.19", "0.2.20", "0.2.21", "0.2.22", "0.2.24"],
         ),
         (
             "ambiguous package-plan publication scope",
@@ -413,7 +413,7 @@ def self_test() -> int:
             continue
         fail(f"self-test accepted forgery: {label}")
     forged_docs = copy.deepcopy(base)
-    forged_docs["docs"]["README.md"] = "`orro` 0.2.23 is published on PyPI."
+    forged_docs["docs"]["README.md"] = "`orro` 0.2.24 is published on PyPI."
     try:
         validate_release_state(forged_docs)
     except ReleaseStateError:

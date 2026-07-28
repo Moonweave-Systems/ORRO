@@ -67,8 +67,8 @@ mismatched engines and point to bootstrap/setup commands, but it must not
 auto-select different engine commits or rewrite the engine lock outside an
 intentional update PR.
 
-The post-release target state is: `orro` 0.2.23 is published on PyPI. It becomes
-true only after `v0.2.23` is tagged and the Trusted-Publishing workflow completes;
+The post-release target state is: `orro` 0.2.24 is published on PyPI. It becomes
+true only after `v0.2.24` is tagged and the Trusted-Publishing workflow completes;
 until then, PyPI contains the ORRO product line through 0.2.22. This repository is
-the canonical 0.2.23 source, whose metadata declares `witnessd>=2.37.0,<3.0.0`. The current
-engine lock pins witnessd 2.37.0 at tag `v2.37.0`, satisfying that dependency.
+the canonical 0.2.24 source, whose metadata declares `witnessd>=2.40.0,<3.0.0`. The current
+engine lock pins witnessd 2.40.0 at tag `v2.40.0`, satisfying that dependency.
