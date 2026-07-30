@@ -4,7 +4,7 @@
   "status": "release-candidate",
   "package_goal": "single user-facing ORRO install that prepares and invokes pinned Depone and witnessd engines",
   "distribution_name": "orro",
-  "source_version": "0.2.24",
+  "source_version": "0.2.25",
   "published_pypi_versions": [
     "0.0.1",
     "0.0.2",
@@ -33,7 +33,8 @@
     "0.2.19",
     "0.2.20",
     "0.2.21",
-    "0.2.22"
+    "0.2.22",
+    "0.2.24"
   ],
   "current_command_source": "ORRO-owned orro console script",
   "published_package": true,
@@ -60,7 +61,7 @@
     {
       "phase": "published-package",
       "status": "current",
-      "description": "Track the published ORRO product line through 0.2.22 and prepare source 0.2.24 for the tag-triggered Trusted-Publishing workflow.",
+      "description": "Track the published ORRO product line through 0.2.24 and prepare source 0.2.25 for the tag-triggered Trusted-Publishing workflow.",
       "contains_engine_logic": false
     }
   ],

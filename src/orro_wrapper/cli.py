@@ -7,18 +7,27 @@ witnessd-hosted ORRO surface. It does not implement engine logic locally.
 from __future__ import annotations
 
 import argparse
+import importlib
+import importlib.metadata
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
-from typing import Any
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any, cast
 
 from . import VersionMetadataError, get_version
 
 
 SCHEMA_VERSION = "0.1"
 DEFAULT_ENGINE_COMMAND = f"{sys.executable} -m orro"
+PUBLIC_MODE_ROW = re.compile(
+    r"^\|\s*`orro(?:\s+([^`\s]+)[^`]*)?`\s*\|",
+    re.MULTILINE,
+)
 
 
 class WrapperError(RuntimeError):
@@ -108,6 +117,128 @@ def delegate(engine_command: str | None, delegate_args: list[str]) -> int:
     return completed.returncode
 
 
+def engine_public_command_map() -> dict[str, str]:
+    try:
+        engine_module = importlib.import_module("orro.__main__")
+    except (ImportError, OSError) as exc:
+        raise WrapperError(
+            "ERR_ORRO_WRAPPER_ENGINE_SURFACE_UNAVAILABLE",
+            "the pinned witnessd engine command map is unavailable",
+            {"detail": str(exc)},
+        ) from exc
+    command_map = getattr(engine_module, "ORRO_COMMAND_MAP", None)
+    if not isinstance(command_map, dict) or not command_map:
+        raise WrapperError(
+            "ERR_ORRO_WRAPPER_ENGINE_SURFACE_UNAVAILABLE",
+            "the pinned witnessd engine did not expose ORRO_COMMAND_MAP",
+        )
+    if not all(
+        isinstance(public, str)
+        and public
+        and isinstance(target, str)
+        and target
+        for public, target in command_map.items()
+    ):
+        raise WrapperError(
+            "ERR_ORRO_WRAPPER_ENGINE_SURFACE_INVALID",
+            "the pinned witnessd ORRO_COMMAND_MAP must map non-empty strings",
+        )
+    return cast(dict[str, str], command_map)
+
+
+def packaged_skill_documents() -> dict[str, str]:
+    try:
+        distribution = importlib.metadata.distribution("witnessd")
+    except importlib.metadata.PackageNotFoundError as exc:
+        raise WrapperError(
+            "ERR_ORRO_WRAPPER_SKILL_SURFACE_UNAVAILABLE",
+            "the pinned witnessd packaged skill documents are unavailable",
+            {"distribution": "witnessd"},
+        ) from exc
+
+    candidate_paths: list[Path] = []
+    for entry in distribution.files or ():
+        relative = Path(str(entry))
+        if (
+            relative.name.startswith("SKILL")
+            and relative.suffix == ".md"
+            and "share/witnessd" in relative.as_posix()
+        ):
+            candidate_paths.append(Path(distribution.locate_file(entry)))
+    for prefix in dict.fromkeys((sys.prefix, sys.base_prefix)):
+        candidate_paths.extend(
+            sorted((Path(prefix) / "share" / "witnessd").glob("SKILL*.md"))
+        )
+    try:
+        engine_module = importlib.import_module("orro.__main__")
+        source_root = Path(engine_module.__file__).resolve().parents[1]
+        candidate_paths.extend(sorted(source_root.glob("SKILL*.md")))
+    except (AttributeError, ImportError, OSError, TypeError):
+        pass
+
+    documents: dict[str, str] = {}
+    for path in dict.fromkeys(candidate_paths):
+        if not path.is_file() or path.name in documents:
+            continue
+        try:
+            documents[path.name] = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            raise WrapperError(
+                "ERR_ORRO_WRAPPER_SKILL_SURFACE_UNAVAILABLE",
+                "a pinned witnessd packaged skill document could not be read",
+                {"path": str(path), "detail": str(exc)},
+            ) from exc
+    if not documents:
+        raise WrapperError(
+            "ERR_ORRO_WRAPPER_SKILL_SURFACE_UNAVAILABLE",
+            "the pinned witnessd distribution contains no packaged skill documents",
+            {"distribution": "witnessd"},
+        )
+    return documents
+
+
+def documented_public_commands(skill_documents: Mapping[str, str]) -> set[str]:
+    commands: set[str] = set()
+    for text in skill_documents.values():
+        commands.update(
+            command
+            for command in PUBLIC_MODE_ROW.findall(text)
+            if command
+        )
+    return commands
+
+
+def check_surface_parity(
+    *,
+    command_map: Mapping[str, str] | None = None,
+    skill_documents: Mapping[str, str] | None = None,
+) -> dict[str, Any]:
+    resolved_map = (
+        dict(command_map) if command_map is not None else engine_public_command_map()
+    )
+    resolved_documents = (
+        dict(skill_documents)
+        if skill_documents is not None
+        else packaged_skill_documents()
+    )
+    documented_commands = documented_public_commands(resolved_documents)
+    missing_commands = sorted(documented_commands - set(resolved_map))
+    if missing_commands:
+        raise WrapperError(
+            "ERR_ORRO_WRAPPER_SURFACE_PARITY",
+            "packaged skill documents name commands missing from the pinned engine map",
+            {
+                "missing_commands": missing_commands,
+                "skill_documents": sorted(resolved_documents),
+            },
+        )
+    return {
+        "documented_commands": sorted(documented_commands),
+        "engine_commands": sorted(resolved_map),
+        "skill_documents": sorted(resolved_documents),
+    }
+
+
 def self_test() -> int:
     info = wrapper_info()
     assert info["kind"] == "orro-wrapper-info"
@@ -125,12 +256,26 @@ def self_test() -> int:
         assert exc.code == "ERR_ORRO_WRAPPER_DELEGATE_ARGS_REQUIRED"
     else:
         raise AssertionError("empty delegate args did not fail")
+    try:
+        parity = check_surface_parity()
+    except WrapperError as exc:
+        if exc.code not in {
+            "ERR_ORRO_WRAPPER_ENGINE_SURFACE_UNAVAILABLE",
+            "ERR_ORRO_WRAPPER_SKILL_SURFACE_UNAVAILABLE",
+        }:
+            raise
+        parity = {
+            "decision": "not-checked",
+            "reason": exc.code,
+            "detail": exc.message,
+        }
     print(
         json.dumps(
             {
                 "kind": "orro-wrapper-self-test-result",
                 "schema_version": SCHEMA_VERSION,
                 "decision": "pass",
+                "surface_parity": parity,
                 "boundary": boundary(),
             },
             indent=2,
@@ -140,56 +285,26 @@ def self_test() -> int:
     return 0
 
 
-def parse_args(argv: list[str]) -> argparse.Namespace:
-    # This list mirrors the engine's ORRO_COMMAND_MAP public keys; keep it in sync.
+def parse_args(
+    argv: list[str],
+    *,
+    command_map: Mapping[str, str] | None = None,
+) -> argparse.Namespace:
+    delegated_commands = dict(command_map or {})
     parser = argparse.ArgumentParser(
-        description="ORRO product command.",
-        epilog="""Workflow commands run directly (e.g. `orro demo`, `orro flow <goal>`);
-they are delegated to the pinned witnessd engine, not implemented here.
+        description=(
+            "ORRO product command.\n\n"
+            "All workflow commands shown in usage are delegated to the pinned "
+            "witnessd engine; the wrapper does not implement engine logic."
+        ),
+        epilog="""Run a workflow command directly:
+  orro <command> [args]
 
-Start here:
-  demo         AI-free 30s guardrail demo: Depone scope-conformance PASS/FAIL
-  flow         guided init -> scout -> flowplan -> proofrun -> proofcheck
-  check        verify already-driven work (Depone verdict) + read-only review
-  doctor       engine/verifier/adapter readiness
+Run it through the explicit delegation form:
+  orro delegate -- <command> [args]
 
-Workflow:
-  scout, flowplan, proofrun, proofcheck, handoff, review
-  advise       routes the goal itself: bug-shaped -> trace advisory, new work -> sketch advisory (--mode overrides)
-  ship         push a ship-ready branch and optionally open a PR (evidence-gated); merge approval stays human
-
-Automation:
-  auto, team
-
-Project legibility:
-  status       roadmap items with evidence-bound state + off-plan runs + workspace summary
-  workspace begin
-               persistent per-item task worktree lifecycle (begin + optional open hook)
-  workspace tidy
-               inventory (default) and safe cleanup of run worktrees (--apply)
-
-Setup / diagnostics:
-  setup, skill, init, doctor, engine-lock, advisory-provenance-check
-
-Removed aliases:
-  sketch/trace -> advise --mode ..., next -> auto --dry-run, report -> status <run-dir> | --latest, lock -> engine-lock
-
-Authoritative commands:
-  setup, skill, init, advise, scout, flow, flowplan, proofrun, proofcheck, advisory-provenance-check, handoff, ship, review, check, demo, status, workspace, auto, team, doctor, engine-lock
-
-Try it in 30s (no AI adapter):
-  orro demo
-
-Run the guided workflow end-to-end (init -> scout -> flowplan -> proofrun -> proofcheck) with:
-  orro flow <goal>
-
-Any workflow command can also be run explicitly through the engine with:
-  orro delegate -- <command>
-
-Show the authoritative engine command list with:
-  orro delegate -- --help
-
-The wrapper delegates execution; it does not implement these workflow commands.""",
+Show the authoritative engine command list:
+  orro delegate -- --help""",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
@@ -208,12 +323,16 @@ The wrapper delegates execution; it does not implement these workflow commands."
 
     subparsers.add_parser("boundary", help="Print wrapper boundary metadata.")
     subparsers.add_parser(
-        "self-test", help="Run wrapper self-test without calling engines."
+        "self-test",
+        help="Check wrapper boundaries and packaged skill/engine command parity.",
     )
     delegate_parser = subparsers.add_parser(
         "delegate", help="Delegate explicitly to the witnessd-hosted ORRO command."
     )
     delegate_parser.add_argument("delegate_args", nargs=argparse.REMAINDER)
+    for command in delegated_commands:
+        if command not in {"boundary", "self-test", "delegate"}:
+            subparsers.add_parser(command, add_help=False)
     return parser.parse_args(argv)
 
 
@@ -226,8 +345,12 @@ def main(argv: list[str] | None = None) -> int:
         and not raw_args[0].startswith("-")
     ):
         return delegate(None, raw_args)
-    args = parse_args(raw_args)
     try:
+        help_requested = raw_args == ["-h"] or raw_args == ["--help"]
+        args = parse_args(
+            raw_args,
+            command_map=engine_public_command_map() if help_requested else None,
+        )
         if args.version:
             print(get_version())
             return 0

@@ -46,10 +46,10 @@ the engine command the operator explicitly invoked. The wrapper only delegates.
 
 ## Relationship To Packaging
 
-The post-release target state is: `orro` 0.2.24 is published on PyPI. It becomes
-true only after `v0.2.24` is tagged and the Trusted-Publishing workflow completes;
-until then, PyPI contains the ORRO product line through 0.2.22. This repository is
-the canonical 0.2.24 source, whose metadata declares `witnessd>=2.40.0,<3.0.0`.
+The post-release target state is: `orro` 0.2.25 is published on PyPI. It becomes
+true only after `v0.2.25` is tagged and the Trusted-Publishing workflow completes;
+until then, PyPI contains the ORRO product line through 0.2.24. This repository is
+the canonical 0.2.25 source, whose metadata declares `witnessd>=2.40.0,<3.0.0`.
 
 Package work must keep:
 
@@ -60,7 +60,7 @@ Package work must keep:
 
 ## Self-Test
 
-The self-test does not call engine repositories:
+The self-test does not execute an engine command:
 
 ```bash
 python3 -m pip install -e .
@@ -68,7 +68,12 @@ orro-wrapper self-test
 ```
 
 It verifies the wrapper boundary, default delegation command parsing, and that
-empty delegate invocations fail closed.
+empty delegate invocations fail closed. It also reads the pinned witnessd
+distribution's `ORRO_COMMAND_MAP` and packaged skill documents, then fails if a
+public command named by either skill is absent from the engine map. An
+intentional wrapper-only `--no-deps` packaging smoke reports that parity was not
+checked because the engine metadata is absent; normal installs include witnessd
+through the declared package dependency and run the parity check.
 
 ## Install Smoke
 
@@ -82,8 +87,9 @@ python3 scripts/check_orro_wrapper_install.py --json
 
 The install smoke checks that both commands are installed, that boundary and
 self-test commands pass, and that explicit delegation works with a harmless
-Python command. It does not call Depone or witnessd, does not run proofrun, does
-not run proofcheck, and does not publish a package.
+Python command. The self-test reads witnessd's packaged command/skill metadata,
+but the smoke does not run proofrun, run proofcheck, call Depone, or publish a
+package.
 
 The install smoke result is setup/test metadata, not proof, not verifier truth,
 not package publish, not approval, and not assurance.
