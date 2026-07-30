@@ -256,7 +256,19 @@ def self_test() -> int:
         assert exc.code == "ERR_ORRO_WRAPPER_DELEGATE_ARGS_REQUIRED"
     else:
         raise AssertionError("empty delegate args did not fail")
-    parity = check_surface_parity()
+    try:
+        parity = check_surface_parity()
+    except WrapperError as exc:
+        if exc.code not in {
+            "ERR_ORRO_WRAPPER_ENGINE_SURFACE_UNAVAILABLE",
+            "ERR_ORRO_WRAPPER_SKILL_SURFACE_UNAVAILABLE",
+        }:
+            raise
+        parity = {
+            "decision": "not-checked",
+            "reason": exc.code,
+            "detail": exc.message,
+        }
     print(
         json.dumps(
             {

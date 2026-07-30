@@ -70,7 +70,10 @@ orro-wrapper self-test
 It verifies the wrapper boundary, default delegation command parsing, and that
 empty delegate invocations fail closed. It also reads the pinned witnessd
 distribution's `ORRO_COMMAND_MAP` and packaged skill documents, then fails if a
-public command named by either skill is absent from the engine map.
+public command named by either skill is absent from the engine map. An
+intentional wrapper-only `--no-deps` packaging smoke reports that parity was not
+checked because the engine metadata is absent; normal installs include witnessd
+through the declared package dependency and run the parity check.
 
 ## Install Smoke
 
