@@ -10,6 +10,12 @@ the package exposes `orro` plus the `orro-wrapper` compatibility alias.
 python3 -m pip install orro
 ```
 
+Use the installed `orro` console script for every operator-facing command. It is
+the only supported entrypoint. Do not probe or run ORRO with
+`uv run python3 -m orro`: uv may discover an unrelated ambient project
+environment and report `No module named orro` even when the installed console
+script and its pinned environment are healthy.
+
 Until the `v0.2.24` workflow completes, that command installs `orro` 0.2.22.
 Development dogfood may instead use the 0.2.24 source checkout and pinned engine
 repositories directly.

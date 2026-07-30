@@ -241,6 +241,10 @@ orro boundary
 orro-wrapper self-test
 ```
 
+The installed `orro` console script is the only supported operator entrypoint.
+Do not use `uv run python3 -m orro`: ambient uv project discovery can select an
+unrelated environment and produce a misleading `No module named orro` error.
+
 The wrapper is product/distribution metadata and a thin delegation surface. It
 is not proof, not verifier truth, not package publish, not approval, and not
 assurance.
