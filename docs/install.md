@@ -1,9 +1,9 @@
 # Install
 
-The ORRO product line is published on PyPI through 0.2.22, while this repository
-packages 0.2.24. The post-release target state is: `orro` 0.2.24 is published on
-PyPI. It becomes true only after `v0.2.24` is tagged and the Trusted-Publishing
-workflow completes. The 0.2.24 package metadata declares `witnessd>=2.40.0,<3.0.0`, and
+The ORRO product line is published on PyPI through 0.2.24, while this repository
+packages 0.2.25. The post-release target state is: `orro` 0.2.25 is published on
+PyPI. It becomes true only after `v0.2.25` is tagged and the Trusted-Publishing
+workflow completes. The 0.2.25 package metadata declares `witnessd>=2.40.0,<3.0.0`, and
 the package exposes `orro` plus the `orro-wrapper` compatibility alias.
 
 ```bash
@@ -16,8 +16,8 @@ the only supported entrypoint. Do not probe or run ORRO with
 environment and report `No module named orro` even when the installed console
 script and its pinned environment are healthy.
 
-Until the `v0.2.24` workflow completes, that command installs `orro` 0.2.22.
-Development dogfood may instead use the 0.2.24 source checkout and pinned engine
+Until the `v0.2.25` workflow completes, that command installs `orro` 0.2.24.
+Development dogfood may instead use the 0.2.25 source checkout and pinned engine
 repositories directly.
 
 For the shared pinned-engine development layout, run bootstrap with the shared
@@ -108,7 +108,7 @@ The v0 packaging decision is documented in `docs/packaging-decision.md` and
 verifier truth, and not package publish.
 
 Current installs use the ORRO-owned thin `orro` command. The ORRO product line is
-published on PyPI through 0.2.22, this repository prepares source 0.2.24 for the
+published on PyPI through 0.2.24, this repository prepares source 0.2.25 for the
 tag-triggered workflow, and the wrapper continues to contain no engine code.
 
 ## Wrapper Distribution Smoke

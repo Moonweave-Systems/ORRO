@@ -5,10 +5,10 @@ proof, not verifier truth, not approval, and not assurance. It does not replace
 Depone or witnessd engine tests, and it does not imply that unlisted future
 commits are compatible.
 
-The post-release target state is: `orro` 0.2.24 is published on PyPI. It becomes
-true only after `v0.2.24` is tagged and the Trusted-Publishing workflow completes;
-until then, PyPI contains the ORRO product line through 0.2.22. This repository is
-the canonical 0.2.24 source.
+The post-release target state is: `orro` 0.2.25 is published on PyPI. It becomes
+true only after `v0.2.25` is tagged and the Trusted-Publishing workflow completes;
+until then, PyPI contains the ORRO product line through 0.2.24. This repository is
+the canonical 0.2.25 source.
 
 ```text
 Depone verifies; witnessd executes; ORRO exposes the workflow.
@@ -22,7 +22,7 @@ Depone verifies; witnessd executes; ORRO exposes the workflow.
 | orro-rc-locked-triplet | `f93f31fa09f5eb6133c508547f8e0f5e0636b930` | `c9559008427ab16a12a9002ffc27c434f8e5c6d6` | `b471b47ceb8cc2460e7221375526f63553c18353` | pass | Matches witnessd v2.40.0, `engine-lock/orro-e2e-engine-lock.json`, `release/orro-release-manifest.v0.json`, and `release/compatibility-matrix.v0.json`. |
 
 The locked witnessd revision is release `v2.40.0` (source version 2.40.0). It
-satisfies the ORRO 0.2.24 package requirement `witnessd>=2.40.0,<3.0.0`.
+satisfies the ORRO 0.2.25 package requirement `witnessd>=2.40.0,<3.0.0`.
 
 Related files:
 
