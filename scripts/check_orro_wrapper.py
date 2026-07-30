@@ -107,7 +107,15 @@ def check_help_discoverability() -> None:
     stdout = io.StringIO()
     with contextlib.redirect_stdout(stdout):
         try:
-            parse_args(["--help"])
+            parse_args(
+                ["--help"],
+                command_map={
+                    "setup": "orro-setup",
+                    "flow": "orro-flow",
+                    "ship": "ship",
+                    "proofrun": "proofrun",
+                },
+            )
         except SystemExit as exc:
             if exc.code != 0:
                 fail("wrapper --help returned a non-zero status")
@@ -115,39 +123,59 @@ def check_help_discoverability() -> None:
             fail("wrapper --help did not exit")
 
     help_text = stdout.getvalue()
-    # The help must surface every authoritative workflow command (drift => red),
-    # tiered so the product is discoverable rather than hidden behind `delegate`.
-    authoritative_commands = [
-        "setup",
-        "skill",
-        "init",
-        "advise",
-        "scout",
-        "flow",
-        "flowplan",
-        "proofrun",
-        "proofcheck",
-        "advisory-provenance-check",
-        "handoff",
-        "ship",
-        "review",
-        "check",
-        "demo",
-        "status",
-        "workspace",
-        "auto",
-        "team",
-        "doctor",
-        "engine-lock",
-    ]
-    authoritative_line = "  " + ", ".join(authoritative_commands)
-    require_contains("wrapper help", help_text, "Authoritative commands:")
-    require_contains("wrapper help", help_text, authoritative_line)
-    require_contains("wrapper help", help_text, "Start here:")
-    require_contains("wrapper help", help_text, "orro demo")
-    require_contains("wrapper help", help_text, "orro flow <goal>")
+    first_screen = "\n".join(help_text.splitlines()[:15])
+    require_contains(
+        "wrapper help usage",
+        first_screen,
+        "{boundary,self-test,delegate,setup,flow,ship,proofrun}",
+    )
+    require_contains(
+        "wrapper help first screen",
+        first_screen,
+        "delegated to the pinned witnessd engine",
+    )
     require_contains("wrapper help", help_text, "orro delegate -- <command>")
     require_contains("wrapper help", help_text, "orro delegate -- --help")
+
+
+def check_surface_parity() -> None:
+    sys.path.insert(0, str(ROOT / "src"))
+    from orro_wrapper.cli import WrapperError, check_surface_parity
+
+    command_map = {
+        "flow": "orro-flow",
+        "setup": "orro-setup",
+    }
+    skill_documents = {
+        "SKILL.md": """
+| Mode | Meaning |
+| --- | --- |
+| `orro` | root |
+| `orro flow` | run |
+| `orro setup` | prepare |
+""",
+        "SKILL_INSPECT.md": """
+| Mode | Meaning |
+| --- | --- |
+| `orro flow --help` | inspect |
+""",
+    }
+    result = check_surface_parity(
+        command_map=command_map,
+        skill_documents=skill_documents,
+    )
+    if result["documented_commands"] != ["flow", "setup"]:
+        fail("surface parity did not derive commands from the skill documents")
+
+    drifted = dict(skill_documents)
+    drifted["SKILL.md"] += "| `orro does-not-exist` | drift fixture |\n"
+    try:
+        check_surface_parity(command_map=command_map, skill_documents=drifted)
+    except WrapperError as exc:
+        if exc.code != "ERR_ORRO_WRAPPER_SURFACE_PARITY":
+            fail("surface parity returned the wrong drift error")
+    else:
+        fail("surface parity accepted a documented command missing from the engine map")
 
 
 def check_docs() -> None:
@@ -175,6 +203,7 @@ def main() -> int:
     check_package_files()
     check_delegation_environment()
     check_help_discoverability()
+    check_surface_parity()
     check_docs()
     print("ORRO wrapper: pass")
     return 0

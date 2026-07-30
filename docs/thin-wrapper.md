@@ -60,7 +60,7 @@ Package work must keep:
 
 ## Self-Test
 
-The self-test does not call engine repositories:
+The self-test does not execute an engine command:
 
 ```bash
 python3 -m pip install -e .
@@ -68,7 +68,9 @@ orro-wrapper self-test
 ```
 
 It verifies the wrapper boundary, default delegation command parsing, and that
-empty delegate invocations fail closed.
+empty delegate invocations fail closed. It also reads the pinned witnessd
+distribution's `ORRO_COMMAND_MAP` and packaged skill documents, then fails if a
+public command named by either skill is absent from the engine map.
 
 ## Install Smoke
 
@@ -82,8 +84,9 @@ python3 scripts/check_orro_wrapper_install.py --json
 
 The install smoke checks that both commands are installed, that boundary and
 self-test commands pass, and that explicit delegation works with a harmless
-Python command. It does not call Depone or witnessd, does not run proofrun, does
-not run proofcheck, and does not publish a package.
+Python command. The self-test reads witnessd's packaged command/skill metadata,
+but the smoke does not run proofrun, run proofcheck, call Depone, or publish a
+package.
 
 The install smoke result is setup/test metadata, not proof, not verifier truth,
 not package publish, not approval, and not assurance.
